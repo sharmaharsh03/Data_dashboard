@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: Calibri, Arial, sans-serif; background: #FFFFFF; color: #24304A; margin: 0; padding: 24px 32px; }
+  h1 { font-size: 22px; color: #1E2761; margin-bottom: 4px; }
+  .sub { color: #6E7B96; font-size: 13px; margin-bottom: 24px; font-style: italic; }
+  .chart-block { margin-bottom: 36px; }
+  .chart-title { font-size: 15px; font-weight: bold; color: #1E2761; margin-bottom: 2px; }
+  .chart-caption { font-size: 12px; color: #6E7B96; margin-bottom: 10px; }
+  canvas { max-width: 100%; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 420px; }
+  .stat-row { display:flex; gap:16px; margin-top: 18px; flex-wrap: wrap; }
+  .stat-card { background: #F4F6FB; border-radius: 8px; padding: 14px 18px; flex: 1; min-width: 150px; }
+  .stat-num { font-size: 24px; font-weight: bold; color: #1E2761; }
+  .stat-label { font-size: 11.5px; color: #6E7B96; margin-top: 2px; }
+  .caveat-box { background: #FBF3E3; border-radius: 8px; padding: 16px 20px; margin-top: 14px; display: flex; gap: 14px; align-items: flex-start; }
+  .caveat-icon { font-size: 20px; line-height: 1; margin-top: 1px; }
+  .caveat-title { font-weight: bold; color: #8C6A2E; font-size: 13.5px; margin-bottom: 4px; }
+  .caveat-text { font-size: 12.5px; color: #24304A; line-height: 1.5; }
+  .glossary-box { background: #EEF2FA; border-radius: 8px; padding: 18px 22px; margin-top: 16px; }
+  .glossary-title { font-weight: bold; color: #1E2761; font-size: 14px; margin-bottom: 10px; }
+  .glossary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+  .glossary-term { font-size: 12.5px; color: #24304A; line-height: 1.5; margin-bottom: 6px; }
+  .glossary-term b { color: #1E2761; }
+  .takeaway-box { background: #1E2761; border-radius: 8px; padding: 18px 22px; margin-top: 16px; }
+  .takeaway-title { font-weight: bold; color: #C9A24B; font-size: 13.5px; margin-bottom: 6px; }
+  .takeaway-text { font-size: 12.5px; color: #EAEFFB; line-height: 1.6; }
+  .method-box { background: #F0F5F1; border-radius: 8px; padding: 16px 20px; margin-top: 14px; }
+  .method-title { font-weight: bold; color: #2C5F2D; font-size: 13px; margin-bottom: 8px; }
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+  .method-term { font-size: 12px; color: #24304A; line-height: 1.5; margin-bottom: 4px; }
+  .method-term b { color: #2C5F2D; }
+  .kpi-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+  .kpi-table th { background: #1E2761; color: #FFFFFF; padding: 8px 10px; text-align: center; font-weight: bold; }
+  .kpi-table td { padding: 7px 10px; text-align: center; border-bottom: 1px solid #E3E7F0; color: #24304A; }
+  .kpi-table td:first-child, .kpi-table th:first-child { text-align: left; }
+  .kpi-table tr:nth-child(even) { background: #F7F9FC; }
+  .action-box { background: #E8F5F0; border-radius: 8px; padding: 18px 22px; margin-top: 16px; }
+  .action-title { font-weight: bold; color: #0F5C4A; font-size: 14px; margin-bottom: 10px; }
+  .action-item { font-size: 12.5px; color: #24304A; line-height: 1.5; margin-bottom: 8px; padding-left: 18px; position: relative; }
+  .action-item:before { content: "→"; position: absolute; left: 0; color: #0F5C4A; font-weight: bold; }
+  .predict-box { background: #2D1B4E; border-radius: 8px; padding: 18px 22px; margin-top: 16px; }
+  .predict-title { font-weight: bold; color: #C9A24B; font-size: 14px; margin-bottom: 8px; }
+  .predict-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .predict-stat { text-align: center; }
+  .predict-num { font-size: 26px; font-weight: bold; color: #FFFFFF; }
+  .predict-label { font-size: 11px; color: #C9B8E8; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<h1>Shalina Healthcare — Raw Transaction Data: Key Highlights</h1>
+<div class="sub">1,532,847 transaction lines (excl. partial June 2026) · Apr 2025 – May 2026 · All figures in USD</div>
+
+<div class="glossary-box">
+  <div class="glossary-title">How to read this dashboard</div>
+  <div class="glossary-term" style="margin-bottom:0;">Every section follows the same structure: a chart, a <b>Methodology &amp; Terms</b> box explaining exactly how the numbers were built and what each term means, and a <b>Key Takeaway</b> box (or a caution box, where a reading needs care) stating the one thing to act on. All figures compare full-year <b>2025 (Apr–Dec, 9 months)</b> against <b>2026 YTD (Jan–May, 5 months)</b> unless a chart is explicitly shown month-by-month — partial June 2026 data is excluded throughout so no comparison is skewed by an incomplete month.</div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Net Monthly Revenue vs. Active Customers</div>
+  <div class="chart-caption">Revenue recovers seasonally, but the active customer base keeps sliding underneath it</div>
+  <canvas id="revActiveChart" height="90"></canvas>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">$727K → $630K</div><div class="stat-label">Avg monthly net revenue, 2025 → 2026 YTD (-13.3%)</div></div>
+    <div class="stat-card"><div class="stat-num">2,416 → 1,847</div><div class="stat-label">Avg active customers/month, 2025 → 2026 YTD (-23.6%)</div></div>
+    <div class="stat-card"><div class="stat-num">$9.69M</div><div class="stat-label">Total net revenue (after $1.42M returns, 12.75% return rate)</div></div>
+  </div>
+  <div class="method-box">
+    <div class="method-title">Methodology &amp; Terms</div>
+    <div class="method-grid">
+      <div class="method-term"><b>Net Revenue:</b> Sum of "Sales Amount USD" across all transaction lines each month, including negative (return/credit) lines — so it's already net of returns.</div>
+      <div class="method-term"><b>Active Customer:</b> Any unique customer with at least one transaction line in a given month. A customer can be active in one month and inactive the next.</div>
+      <div class="method-term"><b>Return Rate:</b> Total value of negative (return) lines ÷ total value of positive (gross sale) lines, expressed as a %.</div>
+      <div class="method-term"><b>2025 vs 2026 YTD:</b> 2025 = Apr–Dec (9 months); 2026 YTD = Jan–May (5 months). Both are shown as monthly averages so the different lengths don't distort the comparison.</div>
+    </div>
+  </div>
+  <div class="takeaway-box">
+    <div class="takeaway-title">KEY TAKEAWAY</div>
+    <div class="takeaway-text">Revenue is down 13.3%, but active customers are down almost twice as fast (23.6%) — the customers who remain are spending more, which is masking a more severe underlying customer-loss problem than the headline revenue number suggests.</div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col chart-block">
+    <div class="chart-title">Loyalty Tier Revenue: Avg Monthly, 2025 vs 2026 YTD</div>
+    <div class="chart-caption">Bronze and Non-Loyalty are declining hardest; Platinum & Super Platinum are the only tiers growing</div>
+    <canvas id="tierChart" height="220"></canvas>
+  </div>
+  <div class="col chart-block">
+    <div class="chart-title">Customer Revenue Concentration</div>
+    <div class="chart-caption">Cumulative share of total revenue by customer rank (4,243 unique customers)</div>
+    <canvas id="paretoChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="stat-num">67.9% → 68.1%</div><div class="stat-label">Share of revenue from top 10% of customers, 2025 vs 2026 YTD</div></div>
+  <div class="stat-card"><div class="stat-num">18.1%</div><div class="stat-label">Share of total revenue from just the top 10 customer accounts</div></div>
+  <div class="stat-card"><div class="stat-num">50% from 145</div><div class="stat-label">Half of all revenue comes from just 3.4% of the customer base</div></div>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Loyalty Tiers:</b> Non-Loyalty (unenrolled) → Bronze → Silver → Gold → Platinum → Super Platinum, in ascending order of program tier. Every transaction is tagged with the customer's tier at that time.</div>
+    <div class="method-term"><b>Revenue Concentration / Pareto Curve:</b> Customers are ranked from highest to lowest total revenue, then cumulative % of revenue is plotted against cumulative % of the customer base — showing how few customers account for how much of the business.</div>
+    <div class="method-term"><b>Top 10% of customers:</b> The 10% of the 4,243-customer base with the highest individual revenue, recalculated separately for 2025 and 2026 YTD.</div>
+    <div class="method-term"><b>Why this matters:</b> Rising concentration means the business is increasingly dependent on fewer accounts — a risk if any one of them is lost, but also a clear list of who to protect first.</div>
+  </div>
+</div>
+
+<div class="takeaway-box">
+  <div class="takeaway-title">KEY TAKEAWAY</div>
+  <div class="takeaway-text">Bronze and Non-Loyalty are declining fastest and are the least-protected tiers, while Platinum and Super Platinum are the only tiers growing. Revenue concentration in the top 10% of customers is high and rising slightly (67.9% → 68.1%) — as the base shrinks, the business leans more heavily on fewer accounts, which raises the cost of losing any one of them.</div>
+</div>
+
+<hr style="border: none; border-top: 1px solid #E3E7F0; margin: 40px 0;">
+
+<div class="chart-block">
+  <div class="chart-title">Root Cause by Channel: Active Customers, Order Frequency & Order Value</div>
+  <div class="chart-caption">% change, 2025 avg → 2026 YTD avg — active customers fall in every channel; order value rises in every channel</div>
+  <canvas id="channelChart" height="80"></canvas>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">-22.2% / -20.0% / -43.6%</div><div class="stat-label">Active customer decline: Retail / Wholesale / Institution — all three moving the same direction</div></div>
+    <div class="stat-card"><div class="stat-num">2 accounts = 52%</div><div class="stat-label">Of all Wholesale revenue (41 total accounts) — growth is concentrated, not broad-based</div></div>
+    <div class="stat-card"><div class="stat-num">+97.5%</div><div class="stat-label">Wholesale avg order value growth — masks a 20% drop in active Wholesale accounts</div></div>
+  </div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Revenue Trend by Channel: Retail vs. Wholesale (Avg Monthly, USD)</div>
+  <div class="chart-caption">Wholesale revenue climbs while its active account count shrinks — the growth sits on fewer, larger orders</div>
+  <canvas id="channelRevChart" height="70"></canvas>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Retail:</b> Individual pharmacy accounts buying for their own store — 3,618 customers, ~90%+ of revenue.</div>
+    <div class="method-term"><b>Wholesale:</b> Accounts that buy in bulk, typically to resell — only 41 accounts total.</div>
+    <div class="method-term"><b>Institution:</b> Hospitals/clinics and similar bulk institutional buyers — 442 accounts, &lt;1.5% of revenue.</div>
+    <div class="method-term"><b>Orders per Active Customer:</b> Distinct (customer + purchase date) combinations per month, divided by that month's active customer count — a frequency measure.</div>
+    <div class="method-term"><b>Avg Order Value (AOV):</b> Total channel revenue ÷ total number of orders in that channel and period.</div>
+    <div class="method-term"><b>% change:</b> (2026 YTD monthly average − 2025 monthly average) ÷ 2025 monthly average, computed separately per channel.</div>
+  </div>
+</div>
+
+<div class="takeaway-box">
+  <div class="takeaway-title">KEY TAKEAWAY</div>
+  <div class="takeaway-text">Active customers are falling in all three channels — Retail (-22.2%), Wholesale (-20.0%), and Institution (-43.6%) — so this is a company-wide retention issue, not a Retail-specific one. Wholesale's headline revenue growth (+66.3%) is misleading on its own: it's driven entirely by average order value nearly doubling (+97.5%) in just 2 of 41 accounts, while the channel is actually losing active customers at almost the same rate as Retail.</div>
+</div>
+
+<hr style="border: none; border-top: 1px solid #E3E7F0; margin: 40px 0;">
+
+<div class="chart-block">
+  <div class="chart-title">Customer Behavior Mix by Loyalty Tier</div>
+  <div class="chart-caption">% of customer-months in each behavioral segment — engagement quality rises in lockstep with tier (Retail only)</div>
+  <canvas id="segMixChart" height="90"></canvas>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">24.1% → 5.4%</div><div class="stat-label">Lapsed/Non-Buying share, Non-Loyalty → Bronze — the biggest single jump in the whole tier ladder</div></div>
+    <div class="stat-card"><div class="stat-num">0.2% → 29.0%</div><div class="stat-label">"Active Customer" share, Non-Loyalty → Super Platinum — engagement climbs every tier up</div></div>
+    <div class="stat-card"><div class="stat-num">39.4%</div><div class="stat-label">Bronze's Occasional-buyer share — enrollment stops the drop-off before it drives frequency</div></div>
+  </div>
+  <div class="method-box">
+    <div class="method-title">Methodology &amp; Terms</div>
+    <div class="method-grid">
+      <div class="method-term"><b>First Time Buyer:</b> This is the customer's first-ever recorded purchase.</div>
+      <div class="method-term"><b>Regular Customer:</b> Has an established, ongoing purchase pattern with the business.</div>
+      <div class="method-term"><b>Active Customer:</b> The strictest engagement label — currently and consistently transacting, the healthiest state.</div>
+      <div class="method-term"><b>Occasional Customer:</b> Still buying, but with gaps — less frequent than Regular/Active.</div>
+      <div class="method-term"><b>Lapsers:</b> Previously active customers who have gone silent for an extended stretch without one specific triggering event.</div>
+      <div class="method-term"><b>Non-Buyers:</b> Limited purchase history and also currently silent.</div>
+      <div class="method-term"><b>How the % is built:</b> Each customer can carry more than one label in a given transaction month (e.g. "Regular" and "Occasional" together); percentages are the share of unique customers in that tier carrying each label, not mutually exclusive buckets.</div>
+    </div>
+  </div>
+  <div class="takeaway-box">
+    <div class="takeaway-title">KEY TAKEAWAY</div>
+    <div class="takeaway-text">Engagement quality rises in lockstep with loyalty tier — but almost all of the benefit is captured just by enrolling at all. The jump from Non-Loyalty to Bronze (19-point drop in Lapsed/Non-Buying share) dwarfs any tier-to-tier move afterward. Bronze's job is to stop the drop-off; climbing further up the tiers matters more for spend than for retention.</div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col chart-block">
+    <div class="chart-title">Transacting Base Size Over Time (Indexed, Apr'25 = 100)</div>
+    <div class="chart-caption">Non-Loyalty's active base is collapsing far faster than any enrolled tier</div>
+    <canvas id="baseIndexChart" height="220"></canvas>
+  </div>
+  <div class="col chart-block">
+    <div class="chart-title">"At-Risk" Share Over Time (Lapsers + Non-Buyers, % of Transacting Base)</div>
+    <div class="chart-caption">Falling everywhere — but not for the same reason in every tier</div>
+    <canvas id="atRiskChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Transacting Base Size:</b> Count of unique customers with at least one transaction that month, indexed so Apr'25 = 100 for each tier — this shows relative speed of change, not absolute headcount.</div>
+    <div class="method-term"><b>At-Risk Share:</b> % of that month's transacting customers in a tier who are also tagged Lapsers or Non-Buyers (see definitions above).</div>
+    <div class="method-term"><b>Important scope note:</b> Both charts only include customers who transacted that month — a customer who stops buying entirely simply disappears from the count rather than appearing as "at-risk." See the caution box below for why this matters.</div>
+  </div>
+</div>
+
+<div class="caveat-box">
+  <div class="caveat-icon">⚠</div>
+  <div>
+    <div class="caveat-title">Read the Non-Loyalty "improvement" with caution — it's likely survivorship, not recovery</div>
+    <div class="caveat-text">Non-Loyalty's at-risk share drops sharply (63.9% → 39.0% avg, 2025 → 2026 YTD) at the same time its transacting base collapses by 34.5%. Both are measured only among customers who transacted that month — so as the weakest, most dormant accounts stop transacting altogether, they simply exit the sample rather than count as "at-risk." The base shrinking is the real signal; the improving mix is a statistical side-effect of losing the worst performers, not evidence the remaining Non-Loyalty customers are behaving better. Bronze tells the opposite, more trustworthy story: its base barely moved (-11.9%) while its at-risk share genuinely fell (19.2% → 13.8%) — a real retention improvement in a stable population.</div>
+  </div>
+</div>
+
+<hr style="border: none; border-top: 1px solid #E3E7F0; margin: 40px 0;">
+
+<div class="chart-block">
+  <div class="chart-title">Customer Segmentation: Beyond Loyalty Tier (Retail, 3,618 customers)</div>
+  <div class="chart-caption">Segments built purely from purchase behavior — revenue, frequency, consistency, and brand breadth — not from loyalty tier</div>
+  <canvas id="segBubbleChart" height="110"></canvas>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Segmentation Methodology</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Approach:</b> Unsupervised K-Means clustering — an algorithm that groups customers with similar behavior together without being told the groups in advance (loyalty tier was never an input).</div>
+    <div class="method-term"><b>Features used:</b> Revenue (Monetary), Orders (Frequency), Avg Order Value, Recency (months since last purchase), Active Months (consistency), Brand Breadth.</div>
+    <div class="method-term"><b>Transformation:</b> Revenue, Orders, and AOV are heavily skewed (a few accounts are 1,000x an average one), so these were log-transformed, then all six features were standardized to a common scale before clustering — otherwise revenue alone would dominate and produce a trivial "big vs. small" split.</div>
+    <div class="method-term"><b>Choosing 6 segments:</b> Tested 4–7 groupings using silhouette score (a statistical measure of how well-separated clusters are); 6 gave a strong score (0.29) and — more importantly — the most business-interpretable split, where each group maps to a distinct, actionable customer story.</div>
+  </div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Segment KPI Summary</div>
+  <div class="chart-caption">Full profile of each segment — the numbers behind the bubble chart</div>
+  <table class="kpi-table">
+    <tr>
+      <th>Segment</th><th># Customers</th><th>% of Base</th><th>% of Revenue</th><th>Avg Revenue</th><th>Orders</th><th>AOV</th><th>Active Months</th><th>Brands</th>
+    </tr>
+    <tr><td>Champions</td><td>760</td><td>21.0%</td><td>79.3%</td><td>$9,079</td><td>110</td><td>$91</td><td>13.6/14</td><td>65</td></tr>
+    <tr><td>Bulk/Occasional Spenders</td><td>237</td><td>6.6%</td><td>5.7%</td><td>$2,103</td><td>10</td><td>$206</td><td>5.7/14</td><td>34</td></tr>
+    <tr><td>Steady Regulars</td><td>950</td><td>26.3%</td><td>12.4%</td><td>$1,132</td><td>43</td><td>$29</td><td>11.8/14</td><td>47</td></tr>
+    <tr><td>Emerging/Inconsistent</td><td>727</td><td>20.1%</td><td>2.0%</td><td>$234</td><td>11</td><td>$22</td><td>5.9/14</td><td>25</td></tr>
+    <tr><td>Dormant/Lapsing</td><td>449</td><td>12.4%</td><td>0.5%</td><td>$104</td><td>3</td><td>$44</td><td>2.0/14</td><td>13</td></tr>
+    <tr><td>One-Time/Trial</td><td>495</td><td>13.7%</td><td>0.1%</td><td>$19</td><td>2</td><td>$9</td><td>1.7/14</td><td>5</td></tr>
+  </table>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Mapping Segments to Loyalty Tier</div>
+  <div class="chart-caption">Tier was never an input to the clustering — this shows how closely the two independently line up</div>
+  <canvas id="segTierMapChart" height="90"></canvas>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Customer Share vs. Revenue Share, by Segment</div>
+  <div class="chart-caption">The gap between the two bars is the concentration story: Champions are a fifth of the base but four-fifths of the revenue</div>
+  <canvas id="segShareChart" height="90"></canvas>
+</div>
+
+<div class="glossary-box">
+  <div class="glossary-title">What the terms in these charts mean</div>
+  <div class="glossary-grid">
+    <div class="glossary-term"><b>Active Months (x-axis, bubble chart):</b> Out of the 14 months studied, how many the customer actually bought in. Higher = more consistently engaged, not just a one-off buyer.</div>
+    <div class="glossary-term"><b>Avg Order Value / AOV (y-axis, bubble chart):</b> Total revenue ÷ number of orders — how much a customer typically spends per visit ("basket size").</div>
+    <div class="glossary-term"><b>Bubble size:</b> Share of total Retail revenue that segment contributes — bigger bubble = more revenue at stake.</div>
+    <div class="glossary-term"><b>Orders (Frequency):</b> Count of distinct purchase occasions (a unique customer + date combination) — how often, not how much.</div>
+    <div class="glossary-term"><b>Revenue (Monetary):</b> Total net USD spend by the customer across the period — the "value" dimension of the segmentation.</div>
+    <div class="glossary-term"><b>Recency:</b> Months since the customer's last purchase (0 = bought in the most recent month). Not shown directly on these charts but used to build the segments.</div>
+    <div class="glossary-term"><b>Brand Breadth:</b> Number of distinct product brands a customer has bought — a proxy for how deep the relationship is beyond a single product need.</div>
+    <div class="glossary-term"><b>Champions:</b> Highest-revenue, most consistent, broadest-brand customers — the core of the business.</div>
+    <div class="glossary-term"><b>Bulk/Occasional Spenders:</b> Big basket per order, but infrequent and inconsistent — buy a lot, but rarely.</div>
+    <div class="glossary-term"><b>Steady Regulars:</b> Consistent, frequent buyers with a small basket — habitual but under-monetized.</div>
+    <div class="glossary-term"><b>Emerging/Inconsistent:</b> Moderate order count concentrated in a short window, then quiet — onboarding never fully "took."</div>
+    <div class="glossary-term"><b>Dormant/Lapsing:</b> Long gap since last purchase (9+ months on average), very low brand engagement — largely gone.</div>
+    <div class="glossary-term"><b>One-Time/Trial:</b> One or two purchases ever, minimal brand exposure — never really started.</div>
+  </div>
+</div>
+
+<div class="action-box">
+  <div class="action-title">Actionable Points by Segment</div>
+  <div class="action-item"><b>Champions:</b> Install named account management on this exact list of 760 customers — losing even one is disproportionately costly given they average $9,079 each.</div>
+  <div class="action-item"><b>Steady Regulars (highest-leverage growth segment):</b> 950 customers already buying consistently but with a small basket ($29 AOV) and 64% still Non-Loyalty — prioritize this group first for loyalty enrollment and the Amoxy/Anaflam cross-sell bundle.</div>
+  <div class="action-item"><b>Bulk/Occasional Spenders:</b> High basket ($206 AOV) but inconsistent (5.7/14 months) — target with reorder reminders/cadence programs rather than basket-growth offers; also cross-check against high-return sales reps given their large, irregular order pattern.</div>
+  <div class="action-item"><b>Emerging/Inconsistent:</b> Order history exists but concentrated in a short window — apply the first-90-day onboarding cadence here before they drift into Dormant.</div>
+  <div class="action-item"><b>Dormant/Lapsing:</b> 9+ months since last purchase on average — low priority for individualized effort given ~$104 average value; address with a low-cost, automated win-back offer only.</div>
+  <div class="action-item"><b>One-Time/Trial:</b> Not worth chasing individually (~$19 average value) — fix via the same onboarding trigger applied at the point of first purchase, rather than a dedicated campaign.</div>
+</div>
+
+<div class="takeaway-box">
+  <div class="takeaway-title">KEY TAKEAWAY</div>
+  <div class="takeaway-text">Just 760 customers (21% of the Retail base) — the Champions bubble, top-right and largest on the chart — generate 79.3% of all Retail revenue by being both highly consistent (active 13.6 of 14 months) and broadly engaged (65 brands on average). The tier-mapping chart shows this segmentation independently rediscovers the loyalty story without being told about it: Champions are 99.6% loyalty-enrolled, while Emerging, Dormant, and One-Time are 98–100% Non-Loyalty. Buried inside the "good" segments are 774 customers (610 Steady Regulars + 164 Bulk Spenders, worth $592,497 combined) who behave like proven good customers but remain unenrolled — a sharper, behavior-validated enrollment target than a blanket spend-based list.</div>
+</div>
+
+<hr style="border: none; border-top: 1px solid #E3E7F0; margin: 40px 0;">
+
+<div class="chart-block">
+  <div class="chart-title">Brand-Level Growth &amp; Decline (Retail, 2025 vs. 2026 YTD)</div>
+  <div class="chart-caption">Revenue % change by brand, avg monthly — brands with at least $3,000/month in 2025 revenue (42 brands, 93% of total revenue)</div>
+  <canvas id="brandGrowthChart" height="130"></canvas>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Revenue % change:</b> (2026 YTD avg monthly revenue − 2025 avg monthly revenue) ÷ 2025 avg monthly revenue, per brand.</div>
+    <div class="method-term"><b>Volume:</b> Sum of Gross Quantity (units sold), independent of price — used to check whether a revenue decline reflects fewer units sold or a price/mix change.</div>
+    <div class="method-term"><b>Customers (brand-level):</b> Unique customers who bought that brand at least once in the period — rising customer count with falling volume means more people are buying smaller amounts.</div>
+    <div class="method-term"><b>ASP (Avg Selling Price):</b> Revenue ÷ Volume for the brand — tracks whether price/mix, not just demand, is driving the revenue change.</div>
+    <div class="method-term"><b>Threshold:</b> Only brands with 2025 avg monthly revenue above $3,000 are shown, to avoid noise from very small or seasonal SKUs — these 42 brands cover 93% of total Retail revenue.</div>
+  </div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">SKU-Level Drill-Down: Generics &amp; Amoxy</div>
+  <div class="chart-caption">Top SKUs by 2025 volume within the two largest declining brands — checking whether the decline is broad or concentrated in one product</div>
+  <table class="kpi-table">
+    <tr><th>Brand</th><th>SKU</th><th>2025 Avg Monthly Units</th><th>2026 YTD Avg Monthly Units</th><th>% Change</th></tr>
+    <tr><td>Generics</td><td>Ceftriaxone Inj 1G Vial</td><td>10,049</td><td>5,668</td><td>-43.6%</td></tr>
+    <tr><td>Generics</td><td>Disposable Protection Masks 3Ply 50Pcs</td><td>2,578</td><td>2,110</td><td>-18.2%</td></tr>
+    <tr><td>Generics</td><td>Cotton Wool 250Mg Roll</td><td>2,418</td><td>24</td><td>-99.0%</td></tr>
+    <tr><td>Generics</td><td>Benzyl Benzoate 25% Lotion 100Ml</td><td>1,728</td><td>1,164</td><td>-32.6%</td></tr>
+    <tr><td>Generics</td><td>Streptomycin Inj 1G Vial</td><td>1,317</td><td>361</td><td>-72.6%</td></tr>
+    <tr><td>Generics</td><td>I.V. Sets Pc</td><td>1,202</td><td>426</td><td>-64.5%</td></tr>
+    <tr><td>Generics</td><td>Gentamycin Inj 80Mg/2Ml 10Amps</td><td>1,169</td><td>851</td><td>-27.2%</td></tr>
+    <tr><td>Amoxy</td><td>Amoxy Caps 500Mg 10x10C</td><td>13,288</td><td>9,963</td><td>-25.0%</td></tr>
+    <tr><td>Amoxy</td><td>Amoxy Dry Syrp 250Mg/5Ml 60Ml</td><td>12,655</td><td>9,074</td><td>-28.3%</td></tr>
+    <tr><td>Amoxy</td><td>Amoxy Dry Syrp 125Mg/5Ml 60Ml</td><td>5,974</td><td>5,008</td><td>-16.2%</td></tr>
+    <tr><td>Amoxy</td><td>Amoxy Inj 1G Vial</td><td>3,320</td><td>1,283</td><td>-61.4%</td></tr>
+    <tr><td>Amoxy</td><td>Amoxy Caps 250Mg 10X10C</td><td>3,074</td><td>1,779</td><td>-42.1%</td></tr>
+    <tr><td>Amoxy</td><td>Ampi Dry Syrp 250Mg/5Ml 60Ml</td><td>2,347</td><td>1,860</td><td>-20.8%</td></tr>
+    <tr><td>Amoxy</td><td>Amoxy Inj 0.5G Vial</td><td>200</td><td>60</td><td>-70.0%</td></tr>
+  </table>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Why volume (units), not revenue, here:</b> Volume strips out price/discount effects, isolating whether fewer units are actually being sold — the cleanest read on real demand at SKU level.</div>
+    <div class="method-term"><b>Why these two brands:</b> Generics and Amoxy are the two largest brands by 2025 revenue among those with meaningful decline, making them the highest-stakes candidates to check for a single-SKU root cause.</div>
+    <div class="method-term"><b>What "broad decline" means:</b> Every major SKU within both brands is down double digits — if only one or two SKUs had collapsed while others held steady, that would point to a specific product issue; instead the whole brand is eroding uniformly.</div>
+  </div>
+</div>
+
+<div class="caveat-box">
+  <div class="caveat-icon">⚠</div>
+  <div>
+    <div class="caveat-title">A third possible discontinuation, hiding inside Generics</div>
+    <div class="caveat-text"><b>Cotton Wool 250Mg Roll</b> falls from 2,418 to just 24 units/month (-99.0%) — the same cliff-drop signature as Shaltoux Lozenges and L-Artem/Shal'Artem, just buried inside the broader Generics decline rather than visible as its own line in the brand chart. This SKU should be added to the same supply-chain/listing check as the other two.</div>
+  </div>
+</div>
+
+<div class="caveat-box">
+  <div class="caveat-icon">⚠</div>
+  <div>
+    <div class="caveat-title">Two brands didn't decline — they disappeared, and that looks like a supply issue, not customer choice</div>
+    <div class="caveat-text"><b>Shaltoux Lozenges</b> ($10,357/mo in 2025) and <b>L-Artem/Shal'Artem</b> ($4,689/mo in 2025) both sold steadily through all of 2025, then dropped to essentially zero from January 2026 onward — a sudden cliff at the year boundary, not a gradual customer-driven fade like every other brand on this chart. This pattern (steady sales, then an overnight stop) is the signature of a delisting, stock-out, or supply disruption rather than customers losing interest. This needs an internal supply-chain/listing check, not a demand-side fix.</div>
+  </div>
+</div>
+
+<div class="action-box">
+  <div class="action-title">Analysis &amp; Actionable Points</div>
+  <div class="action-item"><b>Broad erosion in core brands (needs urgent attention):</b> Generics (-56.6% revenue, -41.1% volume), Amoxy (-33.9%), BASI-Portugal (-39.1%), Amidol (-32.4%), Ampi (-31.5%) all show the same pattern — volume per customer down 30–53% while customer count is actually rising 18–34%. More people are buying these staple brands, but each is buying far less. SKU drill-down on Generics and Amoxy confirms this is broad across their top SKUs, not one bad product — worth checking pricing, availability, or competitor generic entry rather than a single-SKU fix.</div>
+  <div class="action-item"><b>Falling price isn't the cause:</b> Average Selling Price fell for nearly every declining brand (Generics -26.3%, BASI-Portugal -10.2%, Ampi -9.4%) — so this isn't customers reacting to a price increase. More likely explanations are reduced availability, smaller pack-size purchasing, or share loss to competitors even among customers who remain "active" overall.</div>
+  <div class="action-item"><b>Discontinued-looking brands need a supply-chain check first:</b> Shaltoux Lozenges and L-Artem/Shal'Artem should be investigated as a listing/stock issue before any commercial or pricing action is considered — see caution box above.</div>
+  <div class="action-item"><b>Brands to protect and invest behind:</b> Optilait (+120% customers, +59% volume, though ASP down -32.7% — check margin impact of this growth), Prazole/Omeshal (+31.6% customers, +6.7% volume, ASP actually up +10.7% — healthy, profitable growth), and Moxyclav/Zanitin (+22.8% customers, +9.3% volume, stable price) are all growing broadly, not just among a few large accounts.</div>
+  <div class="action-item"><b>Validate "Stock Pharma":</b> This brand shows strong revenue/volume growth but from only +5.5% more customers (unlike the broad-based growers above) — worth confirming this is genuinely a product brand and not a reseller/customer name misclassified in the brand field.</div>
+</div>
+
+<hr style="border: none; border-top: 1px solid #E3E7F0; margin: 40px 0;">
+
+<div class="predict-box">
+  <div class="predict-title">NEW: PREDICTIVE ANALYTICS — Everything above this line is descriptive (what already happened). This section is forward-looking.</div>
+  <div class="method-term" style="color:#EAEFFB;">Every prior section — segmentation, "Lapsers" tags, cohort retention — describes customers who have already gone quiet. None of it flags a currently-active customer who is showing early warning signs before they leave. The model below does that, and is validated on data it never saw during training rather than just asserted.</div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Churn-Risk Model: Validation Performance</div>
+  <div class="chart-caption">Trained on Apr–Sep 2025 behavior to predict Oct–Dec 2025 churn; tested out-of-time against actual Jan–Mar 2026 outcomes</div>
+  <canvas id="churnValidChart" height="90"></canvas>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">0.899 AUC</div><div class="stat-label">Out-of-time model accuracy — well above 0.5 (random) and 0.7 (usable)</div></div>
+    <div class="stat-card"><div class="stat-num">3.9x lift</div><div class="stat-label">Top 10% "highest risk" customers churned at 70.9% vs. an 18.4% base rate</div></div>
+    <div class="stat-card"><div class="stat-num">63.8%</div><div class="stat-label">Of all customers who churned were captured by contacting just the top 20% risk list</div></div>
+  </div>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Model:</b> Logistic Regression — chosen over more complex models for transparency; every prediction can be traced back to a clear, explainable reason.</div>
+    <div class="method-term"><b>Churn (label):</b> A customer active in the last 2 months of a 6-month window who then has zero purchases in the following 3 months.</div>
+    <div class="method-term"><b>Features:</b> Revenue, order count, brand breadth, active months, recency, avg order value, plus <b>trend features</b> — is their revenue/orders declining across the window, not just the level.</div>
+    <div class="method-term"><b>Out-of-time validation:</b> Trained on one historical period, tested against a later period's actual outcomes the model never saw — the honest way to check if a model works, versus testing on the same data it learned from.</div>
+    <div class="method-term"><b>AUC (Area Under Curve):</b> A 0–1 score measuring how well the model ranks churners above non-churners; 0.5 = random guessing, 1.0 = perfect. 0.899 is a strong result.</div>
+    <div class="method-term"><b>Lift:</b> How much better the model's top-risk group performs vs. the overall average — a 3.9x lift means targeting that group is nearly 4 times more efficient than contacting customers at random.</div>
+  </div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">What Drives the Risk Score</div>
+  <div class="chart-caption">Standardized model coefficients — bars pointing right increase churn risk, bars pointing left reduce it</div>
+  <canvas id="churnDriverChart" height="90"></canvas>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Current Active Base, Scored by Risk (Dec 2025–May 2026 behavior)</div>
+  <div class="chart-caption">1,953 currently-active Retail customers, ranked into risk tiers — this is a live, actionable target list, not a historical report</div>
+  <table class="kpi-table">
+    <tr><th>Risk Tier</th><th># Customers</th><th>% of Active Base</th><th>Monthly Revenue at Stake</th><th>% Non-Loyalty</th></tr>
+    <tr><td>High</td><td>344</td><td>17.6%</td><td>~$8,030</td><td>89.0%</td></tr>
+    <tr><td>Medium</td><td>322</td><td>16.5%</td><td>~$19,432</td><td>74.2%</td></tr>
+    <tr><td>Low</td><td>1,287</td><td>65.9%</td><td>$523,045</td><td>27.3%</td></tr>
+  </table>
+</div>
+
+<div class="action-box">
+  <div class="action-title">Analysis &amp; Actionable Points</div>
+  <div class="action-item"><b>~$27,500/month (~$330K annualized)</b> sits in customers still technically active but flagged High or Medium risk — this is recoverable revenue if reached proactively, versus written off after the fact.</div>
+  <div class="action-item"><b>89% of High-risk customers are Non-Loyalty</b> — the model independently lands on the same population the Bronze-enrollment pilot already targets, but now with a ranked, prioritized call list instead of a blanket qualifier.</div>
+  <div class="action-item"><b>Order frequency and recency, not spend level, drive the risk score</b> (see driver chart) — outreach should focus on re-engaging cadence (e.g. "haven't seen you in a while" prompts), not discounting.</div>
+  <div class="action-item"><b>Recommended operating model:</b> Re-score the active base monthly using the latest 6 months of behavior, and route the High-risk list directly to reps/CRM as a standing call list — this only has value if it's refreshed and actioned regularly, not run once.</div>
+</div>
+
+<div class="chart-block">
+  <div class="chart-title">Customer Lifetime Value (CLV) by Risk Tier</div>
+  <div class="chart-caption">Projected value = current monthly revenue × expected remaining active months (derived from each customer's churn probability)</div>
+  <canvas id="clvChart" height="80"></canvas>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Projected CLV:</b> Current monthly revenue × expected remaining active months, where expected remaining months = (1 − risk score) ÷ risk score — a standard geometric-decay approximation (capped at 36 months for stability).</div>
+    <div class="method-term"><b>Reading this chart:</b> Low-risk customers carry almost all projected value ($14.0M) simply because they're expected to stick around — this isn't saying they don't matter, it's confirming the Champions/Steady Regulars segments are the base to protect, consistent with the earlier segmentation.</div>
+    <div class="method-term"><b>The real action item isn't the total — it's the shortfall:</b> Medium and High-risk customers combined carry only ~$31,500 in projected CLV versus ~$165,000 they'd be worth at Low-risk survival rates — that gap is the value a successful intervention would recover.</div>
+  </div>
+</div>
+
+<hr style="border: none; border-top: 1px solid #E3E7F0; margin: 40px 0;">
+
+<div class="chart-block">
+  <div class="chart-title">Sales Rep Scorecard: Return Rates</div>
+  <div class="chart-caption">Return value ÷ gross sales value, by rep (Retail, reps with &gt;$3,000 gross sales) — company average is 9.35%</div>
+  <canvas id="repReturnChart" height="100"></canvas>
+</div>
+
+<div class="method-box">
+  <div class="method-title">Methodology &amp; Terms</div>
+  <div class="method-grid">
+    <div class="method-term"><b>Return Rate:</b> Total value of negative (return/credit) transaction lines ÷ total value of positive (gross sale) lines attributed to that rep, across the full period.</div>
+    <div class="method-term"><b>Why this matters:</b> A rep with an unusually high return rate may be over-ordering on behalf of customers (trade loading) to hit targets, then reversing it — inflating both their sales and returns figures without real underlying demand.</div>
+    <div class="method-term"><b>Scope:</b> Only reps with more than $3,000 in gross sales over the period are shown, to exclude reps with too little volume for the rate to be meaningful.</div>
+  </div>
+</div>
+
+<div class="caveat-box">
+  <div class="caveat-icon">⚠</div>
+  <div>
+    <div class="caveat-title">Important: don't read "customer count fell to zero" for a rep as churn — check for reassignment first</div>
+    <div class="caveat-text">14 of 73 reps active in 2025 (19% of the sales force) do not appear in the data at all in 2026 — most likely departures or a territory restructuring, not a data error. Checking where their customers went: of 1,254 customers served by these 14 reps in 2025, <b>81.8% (1,026) are still transacting in 2026 — just reassigned to a different rep.</b> Only 228 were genuinely lost. This means a rep-level "customer count" comparison alone will wrongly flag departed reps as catastrophic failures; the return-rate leaderboard above is the more reliable per-rep signal, and this level of sales-force turnover (1 in 5 reps) is itself worth flagging to leadership as a separate operational question, independent of customer retention.</div>
+  </div>
+</div>
+
+<div class="action-box">
+  <div class="action-title">Analysis &amp; Actionable Points</div>
+  <div class="action-item"><b>Return-rate concern is broader than previously flagged:</b> at least 8 reps show return rates from 25% to 103.5% — several times the 9.35% company average — extending beyond the 5 reps flagged in the earlier diagnostic. Worth a full audit, not a 5-rep spot-check.</div>
+  <div class="action-item"><b>Investigate the 19% rep turnover rate directly</b> — losing this many reps in under a year is a meaningful operational event in its own right, even though most of their customers were successfully reassigned.</div>
+  <div class="action-item"><b>Fix the rep-attribution data issue this creates:</b> because reassignment is common, any future rep-level performance analysis needs to track customers across rep changes, not just compare raw headcount per rep year over year.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const NAVY = "#1E2761", GOLD = "#C9A24B", SLATE = "#5B6B8C", MUTED = "#6E7B96";
+const tierColors = ["#1E2761","#3D5AA6","#6B8FCB","#C9A24B","#8C6A2E","#5B6B8C"];
+
+const months = ["Apr'25","May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26"];
+const revenue = [849792,918819,743971,785154,638636,504519,587386,746888,765635,610926,516349,509768,706079,808833];
+const active = [2685,2639,2519,2420,2388,2299,2307,2330,2156,2050,1781,1752,1784,1866];
+
+new Chart(document.getElementById('revActiveChart'), {
+  data: {
+    labels: months,
+    datasets: [
+      { type: 'bar', label: 'Net Revenue (USD)', data: revenue, backgroundColor: NAVY, yAxisID: 'y', order: 2 },
+      { type: 'line', label: 'Active Customers', data: active, borderColor: GOLD, backgroundColor: GOLD, yAxisID: 'y1', tension: 0.25, borderWidth: 3, pointRadius: 3, order: 1 }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { position: 'left', title: { display: true, text: 'Net Revenue (USD)', color: MUTED }, ticks: { color: MUTED, callback: v => '$'+(v/1000)+'K' }, grid: { color: '#E3E7F0' } },
+      y1: { position: 'right', title: { display: true, text: 'Active Customers', color: MUTED }, ticks: { color: MUTED }, grid: { display: false }, min: 1500, max: 3000 },
+      x: { ticks: { color: MUTED } }
+    }
+  }
+});
+
+const tiers = ["Bronze","Gold","Silver","Platinum","Super Platinum","Non-Loyalty"];
+const y2025 = [217659,137357,133161,86193,81376,71009];
+const y2026 = [157817,117166,120260,93985,85656,55506];
+
+new Chart(document.getElementById('tierChart'), {
+  type: 'bar',
+  data: {
+    labels: tiers,
+    datasets: [
+      { label: '2025 (Apr–Dec) avg/mo', data: y2025, backgroundColor: SLATE },
+      { label: '2026 YTD (Jan–May) avg/mo', data: y2026, backgroundColor: GOLD },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { ticks: { color: MUTED, callback: v => '$'+(v/1000)+'K' }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Pareto curve
+const rankPct = [0,3.4,9.8,16.0,27.2,50,75,100];
+const revPct = [0,50,70,80,90,97,99.5,100];
+new Chart(document.getElementById('paretoChart'), {
+  type: 'line',
+  data: {
+    labels: rankPct.map(v => v+'%'),
+    datasets: [{ label: 'Cumulative % of Revenue', data: revPct, borderColor: NAVY, backgroundColor: 'rgba(30,39,97,0.08)', fill: true, tension: 0.3, borderWidth: 3, pointRadius: 4, pointBackgroundColor: GOLD }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { title: { display: true, text: '% of Total Revenue', color: MUTED }, ticks: { color: MUTED }, grid: { color: '#E3E7F0' }, min: 0, max: 100 },
+      x: { title: { display: true, text: '% of Customer Base (ranked by revenue)', color: MUTED }, ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Channel decomposition: % change 2025 -> 2026 YTD by metric
+const channelMetrics = ["Active Customers","Orders / Customer","Avg Order Value"];
+const retailPct = [-22.2, -4.4, 8.6];
+const wholesalePct = [-20.0, 5.2, 97.5];
+const institutionPct = [-43.6, -4.9, 7.7];
+
+new Chart(document.getElementById('channelChart'), {
+  type: 'bar',
+  data: {
+    labels: channelMetrics,
+    datasets: [
+      { label: 'Retail', data: retailPct, backgroundColor: NAVY },
+      { label: 'Wholesale', data: wholesalePct, backgroundColor: GOLD },
+      { label: 'Institution', data: institutionPct, backgroundColor: SLATE },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { title: { display: true, text: '% Change, 2025 → 2026 YTD', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Channel revenue trend (avg monthly, USD)
+const channelLabels = ["Retail","Wholesale","Institution"];
+const rev2025 = [666927, 51880, 7937];
+const rev2026 = [539515, 86290, 4586];
+
+new Chart(document.getElementById('channelRevChart'), {
+  type: 'bar',
+  data: {
+    labels: channelLabels,
+    datasets: [
+      { label: '2025 (Apr–Dec) avg/mo', data: rev2025, backgroundColor: SLATE },
+      { label: '2026 YTD (Jan–May) avg/mo', data: rev2026, backgroundColor: GOLD },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { type: 'logarithmic', title: { display: true, text: 'Avg Monthly Revenue (USD, log scale)', color: MUTED }, ticks: { color: MUTED, callback: v => (v>=1000? '$'+(v/1000)+'K' : '$'+v) }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Segment mix by loyalty tier (% of customer-months, Retail)
+const segTiers = ["Non-Loyalty","Bronze","Silver","Gold","Platinum","Super Platinum"];
+const segFirstTime = [3.7, 0.6, 0.3, 0.2, 0.3, 0.1];
+const segRegular = [49.7, 47.4, 40.3, 37.7, 37.0, 35.4];
+const segActive = [0.2, 7.2, 20.0, 24.7, 25.8, 29.0];
+const segOccasional = [22.3, 39.4, 38.3, 36.7, 36.2, 35.4];
+const segLapsers = [18.1, 5.3, 1.2, 0.7, 0.8, 0.0];
+const segNonBuyers = [6.0, 0.1, 0.0, 0.0, 0.0, 0.0];
+
+new Chart(document.getElementById('segMixChart'), {
+  type: 'bar',
+  data: {
+    labels: segTiers,
+    datasets: [
+      { label: 'First Time Buyer', data: segFirstTime, backgroundColor: '#B9C4DC' },
+      { label: 'Regular Customer', data: segRegular, backgroundColor: NAVY },
+      { label: 'Active Customer', data: segActive, backgroundColor: '#3D5AA6' },
+      { label: 'Occasional Customer', data: segOccasional, backgroundColor: GOLD },
+      { label: 'Lapsers', data: segLapsers, backgroundColor: '#B03A2E' },
+      { label: 'Non-Buyers', data: segNonBuyers, backgroundColor: '#6E7B96' },
+    ]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 11.5 } } } },
+    scales: {
+      x: { stacked: true, title: { display: true, text: '% of customer-months', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      y: { stacked: true, ticks: { color: '#24304A', font: { size: 12.5 } } }
+    }
+  }
+});
+
+// Transacting base size over time, indexed to Apr'25 = 100
+const baseMonths = ["Apr'25","May'25","Jun'25","Jul'25","Aug'25","Sep'25","Oct'25","Nov'25","Dec'25","Jan'26","Feb'26","Mar'26","Apr'26","May'26"];
+const nlBase = [1325,1278,1189,1113,1078,1043,1041,1065,932,844,693,687,688,751];
+const bronzeBase = [864,871,869,854,861,835,828,830,828,811,732,717,732,746];
+const silverBase = [186,184,185,185,184,182,182,182,182,184,174,171,176,176];
+const idx = arr => arr.map(v => (v/arr[0]*100));
+
+new Chart(document.getElementById('baseIndexChart'), {
+  type: 'line',
+  data: {
+    labels: baseMonths,
+    datasets: [
+      { label: 'Non-Loyalty', data: idx(nlBase), borderColor: '#B03A2E', backgroundColor: '#B03A2E', tension: 0.25, borderWidth: 3, pointRadius: 2 },
+      { label: 'Bronze', data: idx(bronzeBase), borderColor: NAVY, backgroundColor: NAVY, tension: 0.25, borderWidth: 3, pointRadius: 2 },
+      { label: 'Silver', data: idx(silverBase), borderColor: GOLD, backgroundColor: GOLD, tension: 0.25, borderWidth: 3, pointRadius: 2 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { title: { display: true, text: "Indexed to Apr'25 = 100", color: MUTED }, ticks: { color: MUTED }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED, font: { size: 10 } } }
+    }
+  }
+});
+
+// At-risk share over time by tier
+const nlAtRisk = [69.4,67.4,67.7,66.6,64.7,63.9,61.6,60.5,53.8,46.6,38.4,34.6,37.6,37.8];
+const bronzeAtRisk = [19.9,20.0,19.8,19.9,19.9,19.2,18.4,18.0,18.0,17.0,12.7,12.7,13.5,13.3];
+const goldAtRisk = [3.8,3.9,3.8,3.8,3.8,3.8,3.8,3.8,3.8,3.9,4.0,2.6,0.0,2.6];
+
+new Chart(document.getElementById('atRiskChart'), {
+  type: 'line',
+  data: {
+    labels: baseMonths,
+    datasets: [
+      { label: 'Non-Loyalty', data: nlAtRisk, borderColor: '#B03A2E', backgroundColor: '#B03A2E', tension: 0.25, borderWidth: 3, pointRadius: 2 },
+      { label: 'Bronze', data: bronzeAtRisk, borderColor: NAVY, backgroundColor: NAVY, tension: 0.25, borderWidth: 3, pointRadius: 2 },
+      { label: 'Gold', data: goldAtRisk, borderColor: GOLD, backgroundColor: GOLD, tension: 0.25, borderWidth: 3, pointRadius: 2 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { title: { display: true, text: '% Lapsers + Non-Buyers', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED, font: { size: 10 } } }
+    }
+  }
+});
+
+// Customer segmentation: bubble chart (x=Active Months, y=AOV, size=Revenue Share)
+const segData = [
+  { label: 'Champions', x: 13.6, y: 91, revShare: 79.3, color: '#1E2761' },
+  { label: 'Bulk/Occasional Spenders', x: 5.7, y: 206, revShare: 5.7, color: '#C9A24B' },
+  { label: 'Steady Regulars', x: 11.8, y: 29, revShare: 12.4, color: '#3D5AA6' },
+  { label: 'Emerging/Inconsistent', x: 5.9, y: 22, revShare: 2.0, color: '#8C6A2E' },
+  { label: 'Dormant/Lapsing', x: 2.0, y: 44, revShare: 0.5, color: '#B03A2E' },
+  { label: 'One-Time/Trial', x: 1.7, y: 9, revShare: 0.1, color: '#6E7B96' },
+];
+
+const bubbleLabelPlugin = {
+  id: 'bubbleLabelPlugin',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    chart.data.datasets.forEach((ds, i) => {
+      const meta = chart.getDatasetMeta(i);
+      const point = meta.data[0];
+      if (!point) return;
+      ctx.save();
+      ctx.font = 'bold 11px Calibri';
+      ctx.fillStyle = '#24304A';
+      ctx.textAlign = 'center';
+      ctx.fillText(ds.label, point.x, point.y - point.options.radius - 8);
+      ctx.restore();
+    });
+  }
+};
+
+new Chart(document.getElementById('segBubbleChart'), {
+  type: 'bubble',
+  data: {
+    datasets: segData.map(s => ({
+      label: s.label,
+      data: [{ x: s.x, y: s.y, r: 10 + Math.sqrt(s.revShare) * 5 }],
+      backgroundColor: s.color + 'CC',
+      borderColor: s.color,
+      borderWidth: 1.5,
+    }))
+  },
+  options: {
+    responsive: true,
+    layout: { padding: { top: 30 } },
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 11.5 }, boxWidth: 10 } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const s = segData[ctx.datasetIndex];
+            return `${s.label}: ${s.x} active months, $${s.y} AOV, ${s.revShare}% of revenue`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Active Months (out of 14) — Consistency', color: MUTED }, min: 0, max: 15, ticks: { color: MUTED }, grid: { color: '#E3E7F0' } },
+      y: { title: { display: true, text: 'Avg Order Value (USD) — Basket Size', color: MUTED }, min: 0, max: 230, ticks: { color: MUTED, callback: v => '$'+v }, grid: { color: '#E3E7F0' } }
+    }
+  },
+  plugins: [bubbleLabelPlugin]
+});
+
+// Customer share vs revenue share by segment
+const segLabels = segData.map(s => s.label);
+const custSharePct = [21.0, 6.6, 26.3, 20.1, 12.4, 13.7];
+const revSharePct = [79.3, 5.7, 12.4, 2.0, 0.5, 0.1];
+
+new Chart(document.getElementById('segShareChart'), {
+  type: 'bar',
+  data: {
+    labels: segLabels,
+    datasets: [
+      { label: '% of Customers', data: custSharePct, backgroundColor: SLATE },
+      { label: '% of Revenue', data: revSharePct, backgroundColor: GOLD },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 12 } } } },
+    scales: {
+      y: { title: { display: true, text: '%', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED, font: { size: 10.5 } } }
+    }
+  }
+});
+// Segment -> loyalty tier mapping (% composition within each cluster)
+const mapSegments = ["Champions","Bulk/Occasional\nSpenders","Steady Regulars","Emerging/\nInconsistent","Dormant/Lapsing","One-Time/Trial"];
+const mapNonLoyalty = [0.4, 69.2, 64.2, 98.8, 100.0, 99.8];
+const mapBronze     = [64.3, 25.7, 35.6, 1.2, 0.0, 0.2];
+const mapSilver     = [23.2, 4.2, 0.1, 0.0, 0.0, 0.0];
+const mapGold       = [10.1, 0.4, 0.1, 0.0, 0.0, 0.0];
+const mapPlatinum   = [1.6, 0.4, 0.0, 0.0, 0.0, 0.0];
+const mapSuperPlat  = [0.4, 0.0, 0.0, 0.0, 0.0, 0.0];
+
+new Chart(document.getElementById('segTierMapChart'), {
+  type: 'bar',
+  data: {
+    labels: mapSegments,
+    datasets: [
+      { label: 'Non-Loyalty', data: mapNonLoyalty, backgroundColor: '#B03A2E' },
+      { label: 'Bronze', data: mapBronze, backgroundColor: NAVY },
+      { label: 'Silver', data: mapSilver, backgroundColor: '#3D5AA6' },
+      { label: 'Gold', data: mapGold, backgroundColor: GOLD },
+      { label: 'Platinum', data: mapPlatinum, backgroundColor: '#8C6A2E' },
+      { label: 'Super Platinum', data: mapSuperPlat, backgroundColor: SLATE },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { color: '#24304A', font: { size: 11 }, boxWidth: 10 } } },
+    scales: {
+      x: { stacked: true, ticks: { color: MUTED, font: { size: 10.5 } } },
+      y: { stacked: true, title: { display: true, text: '% of segment enrolled in each tier', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } }
+    }
+  }
+});
+
+// Brand growth/decline chart
+const brandNames = ["Shaltoux Lozenges","L-Artem/Shal'Artem","Generics","Kifaru","BASI-Portugal","Amoxy","Super Apeti","Amidol","Ampi","Armethar","Rufedol","Cevite","Anaflam","Magnavit","FHC","Gogynax","Optilait","Moxyclav/Zanitin","Prazole/Omeshal","Stock Pharma"];
+const brandChg = [-100.0,-99.6,-56.6,-40.5,-39.1,-33.9,-33.8,-32.4,-31.5,-26.5,-25.7,-24.5,-22.6,-20.9,-16.2,2.9,7.1,10.3,18.1,19.6];
+const brandColors = brandChg.map(v => v < -50 ? '#8C1D1D' : (v < 0 ? '#B03A2E' : '#2C5F2D'));
+
+new Chart(document.getElementById('brandGrowthChart'), {
+  type: 'bar',
+  data: {
+    labels: brandNames,
+    datasets: [{ label: 'Revenue % Change, 2025 → 2026 YTD', data: brandChg, backgroundColor: brandColors }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: '% Change in Avg Monthly Revenue', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      y: { ticks: { color: '#24304A', font: { size: 11 } } }
+    }
+  }
+});
+// Churn model validation chart
+new Chart(document.getElementById('churnValidChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Bottom 80% of risk list', 'Top 20% of risk list'],
+    datasets: [{ label: 'Actual Churn Rate', data: [10.9, 58.9], backgroundColor: ['#5B6B8C','#B03A2E'] }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false }, title: { display: true, text: 'Actual churn rate: model-flagged high-risk group vs. everyone else', color: '#24304A', font: { size: 12.5 } } },
+    scales: {
+      y: { title: { display: true, text: 'Actual Churn Rate (%)', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Churn driver chart (standardized coefficients)
+const driverNames = ["Recency (higher = riskier)","Revenue level","AOV","Revenue Trend","Order Trend","Brand Breadth","Active Months","Order Frequency"];
+const driverCoefs = [0.302, 0.035, -0.143, -0.150, -0.174, -0.204, -0.566, -1.270];
+const driverColors = driverCoefs.map(v => v > 0 ? '#B03A2E' : '#2C5F2D');
+
+new Chart(document.getElementById('churnDriverChart'), {
+  type: 'bar',
+  data: {
+    labels: driverNames,
+    datasets: [{ label: 'Standardized Coefficient', data: driverCoefs, backgroundColor: driverColors }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: '← Reduces Risk           Increases Risk →', color: MUTED }, ticks: { color: MUTED }, grid: { color: '#E3E7F0' } },
+      y: { ticks: { color: '#24304A', font: { size: 11.5 } } }
+    }
+  }
+});
+
+// CLV by risk tier
+new Chart(document.getElementById('clvChart'), {
+  type: 'bar',
+  data: {
+    labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+    datasets: [{ label: 'Total Projected CLV (USD)', data: [2455, 29042, 14043267], backgroundColor: ['#B03A2E','#C9A24B','#1E2761'] }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { type: 'logarithmic', title: { display: true, text: 'Total Projected CLV (USD, log scale)', color: MUTED }, ticks: { color: MUTED, callback: v => (v>=1000? '$'+(v/1000)+'K':'$'+v) }, grid: { color: '#E3E7F0' } },
+      x: { ticks: { color: MUTED } }
+    }
+  }
+});
+
+// Sales rep return rate leaderboard
+const repNames = ["SHETTY","ROSARIO","Dilson","Filomena","FANUEL","COD VIA","Geovani","Francisco"];
+const repReturnRates = [103.5, 85.8, 65.0, 58.9, 54.5, 44.2, 33.7, 25.0];
+
+new Chart(document.getElementById('repReturnChart'), {
+  type: 'bar',
+  data: {
+    labels: repNames,
+    datasets: [{ label: 'Return Rate (%)', data: repReturnRates, backgroundColor: '#B03A2E' }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      annotation: {}
+    },
+    scales: {
+      x: { title: { display: true, text: 'Return Rate (%) — company average is 9.35%', color: MUTED }, ticks: { color: MUTED, callback: v => v+'%' }, grid: { color: '#E3E7F0' } },
+      y: { ticks: { color: '#24304A', font: { size: 11.5 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
